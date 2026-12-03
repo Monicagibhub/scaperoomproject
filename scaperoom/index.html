@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#070a0f">
+  <meta name="description" content="Escape room web generado por partida: abre el candado numérico, descifra la secuencia de colores y sintoniza la frecuencia para escapar.">
+  <title>La Cámara de las Cerraduras</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a0f'/%3E%3Ccircle cx='16' cy='12' r='5' fill='none' stroke='%23f2b35c' stroke-width='2'/%3E%3Crect x='9' y='16' width='14' height='11' rx='2' fill='none' stroke='%23f2b35c' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="intro" id="intro" role="dialog" aria-modal="true" aria-labelledby="intro-title">
+    <div class="intro-card">
+      <div class="intro-art" aria-hidden="true">
+        <svg viewBox="0 0 80 100" fill="none">
+          <rect x="6" y="4" width="68" height="92" rx="6" fill="#080c12" stroke="#4b5c78" stroke-width="2"/>
+          <rect x="16" y="14" width="48" height="72" rx="3" fill="#241810" stroke="#6a503a" stroke-width="1.5"/>
+          <circle cx="57" cy="52" r="4" fill="#c9a36a"/>
+          <circle cx="40" cy="42" r="9" stroke="#9d7bff" stroke-width="2"/>
+          <path d="M40 51v10" stroke="#9d7bff" stroke-width="2"/>
+          <circle cx="40" cy="42" r="3" fill="#9d7bff"/>
+        </svg>
+      </div>
+      <p class="intro-kicker">Proyecto de escape room web</p>
+      <h1 id="intro-title">La Cámara de las Cerraduras</h1>
+      <p class="intro-lead">Cuatro cerraduras, una habitación cerrada y <strong><span id="intro-minutes">7</span> minutos</strong> para deducir cómo escapar.</p>
+
+      <ul class="intro-features">
+        <li><span class="intro-mark" aria-hidden="true">◆</span><span>Abre el candado numérico, el vitral de colores, la radio de frecuencias y el emblema de sigilos.</span></li>
+        <li><span class="intro-mark" aria-hidden="true">◆</span><span>Explora la escena y usa la linterna ultravioleta para descubrir lo que no se ve.</span></li>
+        <li><span class="intro-mark" aria-hidden="true">◆</span><span>Reúne pistas en el cuaderno y usa el código de la caja para deducir los demás paneles.</span></li>
+      </ul>
+
+      <div class="intro-team">
+        <p class="intro-team-label">Equipo</p>
+        <ul>
+          <li>Monica Itzel López Rojas</li>
+          <li>César Caleb Herrera Orozco</li>
+          <li>Christopher Mondragon Solorzano</li>
+        </ul>
+      </div>
+
+      <button type="button" class="btn btn-primary intro-start" id="start-btn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="8" cy="8" r="4"/>
+          <path d="m11 11 9 9M17 17l2-2M14 14l2-2"/>
+        </svg>
+        Comenzar la partida
+      </button>
+      <p class="intro-note">El reloj empieza al entrar. Cada pista cuesta 10 segundos.</p>
+    </div>
+  </div>
+
+  <div class="app" id="app" hidden>
+    <header class="hud">
+      <div class="brand">
+        <span class="brand-glyph" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="14" width="18" height="14" rx="4"/>
+            <path d="M11 14v-4a5 5 0 0 1 10 0v4"/>
+            <circle cx="16" cy="21" r="2"/>
+            <path d="M16 23v3"/>
+          </svg>
+        </span>
+        <div class="brand-text">
+          <p class="brand-kicker">Escape room</p>
+          <h1>La Cámara de las Cerraduras</h1>
+        </div>
+      </div>
+
+      <div class="hud-tools">
+        <div class="timer" id="timer" role="timer" aria-label="Tiempo restante">
+          <span class="timer-label">Tiempo</span>
+          <span class="timer-value" id="timer-value">07:00</span>
+          <span class="timer-track" aria-hidden="true"><span class="timer-bar" id="timer-bar"></span></span>
+        </div>
+        <button class="btn btn-hint" id="hint-btn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5.9 1.2.9 2h5.2c0-.8.3-1.5.9-2A6 6 0 0 0 12 3Z"/>
+          </svg>
+          Pista <span class="btn-cost" id="hint-cost">−10 s</span>
+        </button>
+        <button class="btn btn-ghost" id="restart-btn" type="button">Reiniciar</button>
+      </div>
+    </header>
+
+    <main class="stage">
+      <section class="room-wrap" aria-label="Habitación cerrada">
+        <div class="room-shell">
+        <div class="room" id="room" style="--mx: 50%; --my: 50%;">
+          <svg id="room-svg" viewBox="0 0 1200 720" role="img" aria-labelledby="room-title room-desc">
+            <title id="room-title">Habitación cerrada con cuatro cerraduras</title>
+            <desc id="room-desc">Una puerta sellada, una caja fuerte numérica, un vitral de colores, una radio, un emblema de sigilos UV, un cuadro, un escritorio, una estantería, un reloj, una alfombra y una rejilla de ventilación.</desc>
+
+            <defs>
+              <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#1a2435"/>
+                <stop offset="0.55" stop-color="#111927"/>
+                <stop offset="1" stop-color="#0a0f18"/>
+              </linearGradient>
+              <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#141a25"/>
+                <stop offset="1" stop-color="#06080d"/>
+              </linearGradient>
+              <linearGradient id="doorGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#3f2d22"/>
+                <stop offset="1" stop-color="#1d1410"/>
+              </linearGradient>
+              <linearGradient id="metalGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#2b3546"/>
+                <stop offset="1" stop-color="#111722"/>
+              </linearGradient>
+              <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#ffcf8a" stop-opacity=".34"/>
+                <stop offset=".55" stop-color="#f2b35c" stop-opacity=".1"/>
+                <stop offset="1" stop-color="#f2b35c" stop-opacity="0"/>
+              </radialGradient>
+              <radialGradient id="uvGlow" cx="50%" cy="50%" r="50%">
+                <stop offset="0" stop-color="#9d7bff" stop-opacity=".8"/>
+                <stop offset="1" stop-color="#9d7bff" stop-opacity="0"/>
+              </radialGradient>
+              <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+                <feGaussianBlur stdDeviation="4" result="blur"/>
+                <feMerge>
+                  <feMergeNode in="blur"/>
+                  <feMergeNode in="SourceGraphic"/>
+                </feMerge>
+              </filter>
+              <filter id="dropShadow" x="-30%" y="-30%" width="160%" height="160%">
+                <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#000000" flood-opacity=".55"/>
+              </filter>
+              <pattern id="wallPattern" width="56" height="56" patternUnits="userSpaceOnUse">
+                <path d="M0 56 L56 0" stroke="#ffffff" stroke-opacity=".025" stroke-width="1"/>
+              </pattern>
+            </defs>
+
+            <!-- Estructura -->
+            <rect x="0" y="0" width="1200" height="720" fill="#05070b"/>
+            <rect x="0" y="0" width="1200" height="572" fill="url(#wallGrad)"/>
+            <rect x="0" y="0" width="1200" height="572" fill="url(#wallPattern)"/>
+            <path d="M0 572 L1200 572 L1200 720 L0 720 Z" fill="url(#floorGrad)"/>
+            <g stroke="#2b3648" stroke-opacity=".3" stroke-width="1" fill="none">
+              <path d="M0 600 L1200 600"/>
+              <path d="M0 640 L1200 640"/>
+              <path d="M0 690 L1200 690"/>
+              <path d="M220 720 L440 572"/>
+              <path d="M520 720 L600 572"/>
+              <path d="M760 720 L700 572"/>
+              <path d="M980 720 L860 572"/>
+            </g>
+            <rect x="0" y="560" width="1200" height="16" fill="#070a10"/>
+            <rect x="0" y="560" width="1200" height="2" fill="#3a465c" opacity=".5"/>
+
+            <!-- Superficie de pared inspeccionable (detrás de los objetos) -->
+            <rect class="wall-hit" data-object="wall" tabindex="-1" role="button" aria-label="Pared de la habitación" x="0" y="0" width="1200" height="560" fill="transparent" pointer-events="all"/>
+
+            <!-- Lámpara -->
+            <ellipse cx="600" cy="330" rx="330" ry="250" fill="url(#lampGlow)" pointer-events="none"/>
+            <line x1="600" y1="0" x2="600" y2="52" stroke="#2a3242" stroke-width="4"/>
+            <path d="M548 52 L652 52 L686 112 L514 112 Z" fill="#1b2230" stroke="#354158" stroke-width="2"/>
+            <ellipse cx="600" cy="112" rx="86" ry="12" fill="#f2b35c" opacity=".12" pointer-events="none"/>
+            <circle cx="600" cy="112" r="9" fill="#ffd79b" filter="url(#softGlow)" pointer-events="none"/>
+
+            <!-- Marcas UV en la pared -->
+            <g class="uv-mark" pointer-events="none">
+              <circle cx="52" cy="92" r="4" fill="#9d7bff"/>
+              <path d="M30 120 Q52 94 74 120" fill="none" stroke="#9d7bff" stroke-width="2"/>
+              <path d="M38 108 L52 96 L66 108" fill="none" stroke="#9d7bff" stroke-width="2"/>
+              <text x="28" y="146" fill="#b49cff" font-family="monospace" font-size="13" letter-spacing="2">MIRA</text>
+            </g>
+
+            <!-- Cuadro -->
+            <g class="object" data-object="painting" tabindex="0" role="button" aria-label="Cuadro sin firmar">
+              <rect x="100" y="140" width="250" height="200" rx="4" fill="#241b17" stroke="#6d5541" stroke-width="8" filter="url(#dropShadow)"/>
+              <rect x="118" y="158" width="214" height="164" fill="#0e1520"/>
+              <circle cx="180" cy="220" r="42" fill="#253247" opacity=".9"/>
+              <path d="M150 310 L235 185 L300 310 Z" fill="#33262f" opacity=".85"/>
+              <circle cx="285" cy="200" r="18" fill="#b98a4a" opacity=".8"/>
+              <path d="M132 300 Q200 250 318 300" stroke="#4b3a3a" stroke-width="2" fill="none" opacity=".7"/>
+              <g class="uv-mark" pointer-events="none">
+                <path d="M145 250 l18 -18 l18 18 l-18 18 Z" fill="none" stroke="#9d7bff" stroke-width="2"/>
+                <text x="205" y="258" fill="#b49cff" font-family="monospace" font-size="18">3·7</text>
+              </g>
+              <g class="object-glow"><rect x="96" y="136" width="258" height="208" rx="6" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Cuadro sin firmar</title>
+            </g>
+
+            <!-- Estantería -->
+            <g class="object" data-object="shelf" tabindex="0" role="button" aria-label="Estantería">
+              <rect x="90" y="350" width="230" height="14" rx="3" fill="#3a2a1f" stroke="#5b4432"/>
+              <rect x="98" y="364" width="12" height="100" fill="#241a13"/>
+              <rect x="300" y="364" width="12" height="100" fill="#241a13"/>
+              <rect x="118" y="392" width="16" height="58" fill="#54313a" stroke="#6b4350"/>
+              <rect x="138" y="380" width="14" height="70" fill="#2f4150" stroke="#456172"/>
+              <rect x="156" y="400" width="18" height="50" fill="#414a2f" stroke="#5d6942"/>
+              <rect x="178" y="386" width="12" height="64" fill="#4b3b5c" stroke="#655278"/>
+              <rect x="198" y="398" width="20" height="52" fill="#5c3d2b" stroke="#7b543a"/>
+              <rect x="228" y="420" width="62" height="44" rx="2" fill="#c7b58f" stroke="#8e7a55"/>
+              <line x1="236" y1="432" x2="282" y2="432" stroke="#6e5d40" stroke-width="1"/>
+              <line x1="236" y1="440" x2="276" y2="440" stroke="#6e5d40" stroke-width="1"/>
+              <g class="object-glow"><rect x="86" y="346" width="238" height="122" rx="4" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Estantería con libros y un cuaderno</title>
+            </g>
+
+            <!-- Reloj -->
+            <g class="object" data-object="clock" tabindex="0" role="button" aria-label="Reloj de pared detenido">
+              <circle cx="410" cy="205" r="42" fill="#111824" stroke="#594936" stroke-width="5"/>
+              <circle cx="410" cy="205" r="33" fill="#0a0f16" stroke="#2b3546"/>
+              <line x1="410" y1="205" x2="410" y2="184" stroke="#c9a36a" stroke-width="3" stroke-linecap="round"/>
+              <line x1="410" y1="205" x2="425" y2="215" stroke="#c9a36a" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="410" cy="205" r="3" fill="#e3c184"/>
+              <g class="object-glow"><circle cx="410" cy="205" r="46" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Reloj detenido</title>
+            </g>
+
+            <!-- Caja fuerte -->
+            <g class="object" data-object="safe" tabindex="0" role="button" aria-label="Caja fuerte con candado numérico">
+              <rect x="420" y="270" width="150" height="160" rx="10" fill="url(#metalGrad)" stroke="#43506a" stroke-width="3" filter="url(#dropShadow)"/>
+              <rect x="436" y="288" width="118" height="124" rx="6" fill="#0a0f17" stroke="#2c394f"/>
+              <rect x="452" y="302" width="86" height="24" rx="3" fill="#071015" stroke="#345066"/>
+              <text class="safe-display" x="495" y="319" text-anchor="middle" fill="#5fd4c4" font-family="monospace" font-size="14" letter-spacing="2">----</text>
+              <g class="safe-keys" fill="#3b4a62">
+                <circle cx="466" cy="348" r="7"/><circle cx="495" cy="348" r="7"/><circle cx="524" cy="348" r="7"/>
+                <circle cx="466" cy="374" r="7"/><circle cx="495" cy="374" r="7"/><circle cx="524" cy="374" r="7"/>
+                <circle cx="466" cy="400" r="7"/><circle cx="495" cy="400" r="7"/><circle cx="524" cy="400" r="7"/>
+              </g>
+              <rect x="543" y="330" width="10" height="52" rx="5" fill="#c9a36a" stroke="#7c5b2f" stroke-width="1"/>
+              <circle class="safe-led" cx="556" cy="292" r="4" fill="#3b4252"/>
+              <g class="object-glow"><rect x="414" y="264" width="162" height="172" rx="12" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Caja fuerte con teclado numérico</title>
+            </g>
+
+            <!-- Vitral -->
+            <g class="object" data-object="glass" tabindex="0" role="button" aria-label="Vitral de colores">
+              <path d="M636 130 Q735 62 834 130 L834 384 L636 384 Z" fill="#0b1220" stroke="#4b5c78" stroke-width="4" filter="url(#dropShadow)"/>
+              <g class="glass-panes">
+                <path d="M650 140 Q735 84 820 140 L735 230 Z" fill="#7b2cbf" opacity=".6"/>
+                <path d="M650 140 L735 230 L650 300 Z" fill="#1d70b8" opacity=".55"/>
+                <path d="M820 140 L735 230 L820 300 Z" fill="#2a9d8f" opacity=".6"/>
+                <path d="M650 300 L735 230 L735 372 Z" fill="#e63946" opacity=".5"/>
+                <path d="M820 300 L735 230 L735 372 Z" fill="#e9c46a" opacity=".55"/>
+                <path d="M650 300 L735 372 L820 300 Z" fill="#f4a261" opacity=".35"/>
+              </g>
+              <path d="M735 84 L735 372 M650 140 L820 140 M650 300 L820 300 M735 230 L650 300 M735 230 L820 300" stroke="#2b3648" stroke-width="3"/>
+              <g class="object-glow"><path d="M630 124 Q735 58 840 124 L840 390 L630 390 Z" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Vitral con paneles de colores</title>
+            </g>
+
+            <!-- Alfombra -->
+            <g class="object" data-object="rug" tabindex="0" role="button" aria-label="Alfombra desgastada">
+              <ellipse cx="610" cy="656" rx="180" ry="36" fill="#292232" stroke="#4a3d56" stroke-width="2"/>
+              <ellipse cx="610" cy="656" rx="140" ry="24" fill="none" stroke="#3a3147" stroke-width="2" stroke-dasharray="6 8"/>
+              <g class="object-glow"><ellipse cx="610" cy="656" rx="186" ry="42" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Alfombra desgastada</title>
+            </g>
+
+            <!-- Escritorio -->
+            <g class="object" data-object="desk" tabindex="0" role="button" aria-label="Escritorio de madera">
+              <rect x="350" y="480" width="440" height="26" rx="6" fill="#3b2a1e" stroke="#5f4834" stroke-width="2" filter="url(#dropShadow)"/>
+              <rect x="366" y="506" width="22" height="108" fill="#231910"/>
+              <rect x="752" y="506" width="22" height="108" fill="#231910"/>
+              <rect x="408" y="512" width="140" height="72" rx="4" fill="#2a1d14" stroke="#4c3929"/>
+              <circle cx="478" cy="548" r="5" fill="#b89155"/>
+              <rect x="590" y="512" width="120" height="72" rx="4" fill="#2a1d14" stroke="#4c3929"/>
+              <circle cx="650" cy="548" r="5" fill="#b89155"/>
+              <g class="object-glow"><rect x="346" y="476" width="448" height="142" rx="8" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Escritorio de madera</title>
+            </g>
+
+            <!-- Radio -->
+            <g class="object" data-object="radio" tabindex="0" role="button" aria-label="Radio de válvulas">
+              <rect x="596" y="404" width="180" height="76" rx="9" fill="#19140e" stroke="#5d4931" stroke-width="2" filter="url(#dropShadow)"/>
+              <rect x="610" y="416" width="104" height="38" rx="4" fill="#0a1014" stroke="#324252"/>
+              <text class="radio-display" x="662" y="441" text-anchor="middle" fill="#f2b35c" font-family="monospace" font-size="16" letter-spacing="2">-.-</text>
+              <circle cx="746" cy="436" r="16" fill="#241b12" stroke="#8a6a3f" stroke-width="2"/>
+              <line x1="746" y1="436" x2="755" y2="426" stroke="#d2ac6a" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="612" cy="468" r="3" fill="#571f22"/>
+              <g class="radio-waves" stroke="#f2b35c" stroke-width="1.5" fill="none" opacity=".45">
+                <path d="M700 404 q8 -14 16 0"/>
+                <path d="M712 404 q8 -22 16 0"/>
+              </g>
+              <g class="object-glow"><rect x="590" y="398" width="192" height="88" rx="11" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Radio antigua</title>
+            </g>
+
+            <!-- Nota -->
+            <g class="object" data-object="note" tabindex="0" role="button" aria-label="Nota arrugada">
+              <g transform="rotate(-5 405 462)">
+                <rect x="370" y="444" width="70" height="40" rx="2" fill="#d9caa8" stroke="#a08a60" stroke-width="1.5"/>
+                <line x1="379" y1="455" x2="431" y2="455" stroke="#8c7a58" stroke-width="1"/>
+                <line x1="379" y1="462" x2="425" y2="462" stroke="#8c7a58" stroke-width="1"/>
+                <line x1="379" y1="469" x2="429" y2="469" stroke="#8c7a58" stroke-width="1"/>
+                <line x1="379" y1="476" x2="414" y2="476" stroke="#8c7a58" stroke-width="1"/>
+              </g>
+              <g class="object-glow"><rect x="364" y="438" width="82" height="52" rx="3" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Nota arrugada</title>
+            </g>
+
+            <!-- Rejilla -->
+            <g class="object" data-object="vent" tabindex="0" role="button" aria-label="Rejilla de ventilación">
+              <rect x="832" y="432" width="42" height="56" rx="4" fill="#121a26" stroke="#43506a" stroke-width="2"/>
+              <g stroke="#2b3648" stroke-width="2">
+                <line x1="840" y1="442" x2="866" y2="442"/>
+                <line x1="840" y1="452" x2="866" y2="452"/>
+                <line x1="840" y1="462" x2="866" y2="462"/>
+                <line x1="840" y1="472" x2="866" y2="472"/>
+              </g>
+              <g class="object-glow"><rect x="828" y="428" width="50" height="64" rx="5" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Rejilla de ventilación</title>
+            </g>
+
+            <!-- Puerta final -->
+            <g class="object door-object" data-object="door" tabindex="0" role="button" aria-label="Puerta final">
+              <rect x="878" y="140" width="226" height="432" rx="6" fill="#080c12" stroke="#3d4a61" stroke-width="4" filter="url(#dropShadow)"/>
+              <g class="door-leaf">
+                <rect x="894" y="156" width="194" height="400" rx="4" fill="url(#doorGrad)" stroke="#5a4334" stroke-width="3"/>
+                <rect x="916" y="184" width="150" height="118" rx="4" fill="none" stroke="#6b4f3b" stroke-width="2"/>
+                <rect x="916" y="330" width="150" height="150" rx="4" fill="none" stroke="#6b4f3b" stroke-width="2"/>
+                <circle cx="1050" cy="355" r="8" fill="#c9a36a" stroke="#7c5b2f" stroke-width="2"/>
+                <rect x="1004" y="470" width="44" height="8" rx="4" fill="#1a120d" opacity=".8"/>
+              </g>
+              <g class="door-lights">
+                <circle data-light="code" cx="902" cy="128" r="5" fill="#3b4252"/>
+                <circle data-light="colors" cx="926" cy="128" r="5" fill="#3b4252"/>
+                <circle data-light="frequency" cx="950" cy="128" r="5" fill="#3b4252"/>
+                <circle data-light="uv" cx="974" cy="128" r="5" fill="#3b4252"/>
+                <text x="998" y="132" fill="#6f7f96" font-family="monospace" font-size="11">C · V · F · S</text>
+              </g>
+              <g class="object-glow door-glow"><rect x="872" y="134" width="238" height="444" rx="8" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Puerta final con cuatro indicadores</title>
+            </g>
+
+            <!-- Emblema de sigilos ultravioleta -->
+            <g class="object sigil-emblem" data-object="sigils" tabindex="0" role="button" aria-label="Emblema de sigilos ultravioleta">
+              <circle class="emblem-ring" cx="1035" cy="250" r="34" fill="#0d131d" stroke="#5a6b88" stroke-width="3"/>
+              <circle cx="1035" cy="250" r="26" fill="none" stroke="#36435a" stroke-width="1.5" stroke-dasharray="4 5"/>
+              <path d="M1035 232 L1049 242 L1044 259 L1026 259 L1021 242 Z" fill="none" stroke="#9d7bff" stroke-width="2"/>
+              <circle class="rune-dot" cx="1035" cy="246" r="3" fill="#9d7bff"/>
+              <g class="object-glow"><circle cx="1035" cy="250" r="40" fill="none" stroke="#f2b35c" stroke-width="3"/></g>
+              <title>Emblema de sigilos ultravioleta</title>
+            </g>
+
+            <!-- Sigilos que se revelan con la linterna UV -->
+            <g id="uv-sigils"></g>
+          </svg>
+
+          <div class="uv-light" aria-hidden="true"></div>
+          <div class="vignette" aria-hidden="true"></div>
+        </div>
+        <div class="toast-stack" id="toasts" aria-live="polite" aria-atomic="false"></div>
+        </div>
+
+        <div class="room-bar">
+          <p class="room-caption" id="room-caption">Explora la habitación. Cada objeto reacciona al pasar el cursor.</p>
+          <div class="room-legend" aria-label="Accesos rápidos a los objetos">
+            <button type="button" class="legend-chip" data-jump="safe">Caja fuerte</button>
+            <button type="button" class="legend-chip" data-jump="glass">Vitral</button>
+            <button type="button" class="legend-chip" data-jump="radio">Radio</button>
+            <button type="button" class="legend-chip legend-door" data-jump="door">Puerta</button>
+            <button type="button" class="legend-chip" data-jump="sigils">Sigilos</button>
+            <button type="button" class="legend-chip" data-jump="painting">Cuadro</button>
+            <button type="button" class="legend-chip" data-jump="desk">Escritorio</button>
+            <button type="button" class="legend-chip" data-jump="shelf">Estantería</button>
+            <button type="button" class="legend-chip" data-jump="note">Nota</button>
+            <button type="button" class="legend-chip" data-jump="clock">Reloj</button>
+            <button type="button" class="legend-chip" data-jump="rug">Alfombra</button>
+            <button type="button" class="legend-chip" data-jump="vent">Rejilla</button>
+            <button type="button" class="legend-chip" data-jump="wall">Pared</button>
+          </div>
+        </div>
+      </section>
+
+      <aside class="side-panel" aria-label="Panel de juego">
+        <section class="panel inventory-panel">
+          <div class="panel-head">
+            <h2>Inventario</h2>
+            <span class="panel-badge" id="inventory-count">0</span>
+          </div>
+          <div class="inventory-slots" id="inventory"></div>
+          <p class="panel-note" id="inventory-hint">Los objetos que encuentres aparecerán aquí.</p>
+        </section>
+
+        <section class="panel locks-panel">
+          <div class="panel-head">
+            <h2>Cerraduras</h2>
+            <span class="panel-badge" id="locks-count">0 / 4</span>
+          </div>
+          <ul class="lock-list" id="lock-list"></ul>
+        </section>
+
+        <section class="panel notes-panel">
+          <div class="panel-head">
+            <h2>Notas</h2>
+            <span class="panel-badge" id="clue-count">0 pistas</span>
+          </div>
+          <p class="panel-note">Cada pista que descubras queda guardada en el cuaderno.</p>
+          <button class="btn btn-ghost btn-block" id="notebook-btn" type="button">Abrir cuaderno</button>
+        </section>
+      </aside>
+    </main>
+
+    <footer class="foot">
+      <span>Semilla <code id="seed-label">—</code></span>
+      <span>Una partida generada al azar. Sin imágenes externas.</span>
+    </footer>
+
+    <section class="team" aria-labelledby="team-title">
+      <div class="team-head">
+        <p class="team-kicker">Proyecto</p>
+        <h2 id="team-title">Equipo</h2>
+      </div>
+      <ul class="team-list">
+        <li><span class="team-initials" aria-hidden="true">MI</span><span>Monica Itzel López Rojas</span></li>
+        <li><span class="team-initials" aria-hidden="true">CH</span><span>César Caleb Herrera Orozco</span></li>
+        <li><span class="team-initials" aria-hidden="true">CM</span><span>Christopher Mondragon Solorzano</span></li>
+      </ul>
+    </section>
+  </div>
+
+  <div class="modal-layer" id="modal-layer" hidden>
+    <div class="modal-backdrop" data-close></div>
+    <section class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+      <header class="modal-head">
+        <div>
+          <p class="modal-kicker" id="modal-kicker">Inspección</p>
+          <h2 id="modal-title">Detalle</h2>
+        </div>
+        <button class="icon-btn" type="button" data-close aria-label="Cerrar">×</button>
+      </header>
+      <div class="modal-body" id="modal-body"></div>
+      <footer class="modal-foot" id="modal-footer"></footer>
+    </section>
+  </div>
+
+  <div class="end-screen" id="end-screen" hidden>
+    <div class="end-card">
+      <div class="end-art" aria-hidden="true">
+        <svg viewBox="0 0 160 220">
+          <defs>
+            <linearGradient id="endDoorGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#4a3527"/>
+              <stop offset="1" stop-color="#211710"/>
+            </linearGradient>
+            <radialGradient id="endLightGrad" cx="0%" cy="50%" r="100%">
+              <stop offset="0" stop-color="#ffe2a8" stop-opacity=".95"/>
+              <stop offset=".55" stop-color="#f2b35c" stop-opacity=".5"/>
+              <stop offset="1" stop-color="#f2b35c" stop-opacity="0"/>
+            </radialGradient>
+          </defs>
+          <rect x="18" y="8" width="124" height="204" rx="4" fill="#080c12" stroke="#414e66" stroke-width="3"/>
+          <g class="end-door-leaf">
+            <rect x="32" y="22" width="96" height="176" rx="3" fill="url(#endDoorGrad)" stroke="#6a503a" stroke-width="2"/>
+            <circle cx="112" cy="110" r="4" fill="#c9a36a"/>
+          </g>
+          <path class="end-light" d="M128 34 L160 6 L160 214 L128 186 Z" fill="url(#endLightGrad)"/>
+        </svg>
+      </div>
+      <p class="end-kicker" id="end-kicker">La puerta</p>
+      <h2 class="end-title" id="end-title">Has escapado</h2>
+      <p class="end-message" id="end-message">La habitación queda atrás.</p>
+      <dl class="end-stats" id="end-stats"></dl>
+      <div class="end-actions">
+        <button class="btn btn-primary" id="play-again" type="button">Jugar otra vez</button>
+        <button class="btn btn-ghost" id="same-seed" type="button">Repetir semilla</button>
+      </div>
+      <p class="end-seed" id="end-seed"></p>
+    </div>
+  </div>
+
+  <script src="js/puzzleGen.js"></script>
+  <script src="js/gameState.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
